@@ -1,1021 +1,496 @@
-import React, { useEffect, useRef, useState } from "react";
-
-const COLORS = {
-  pastelPink: "#f9c5d1",
-  peach: "#f7bfae",
-  lilac: "#cbb4d4",
-  white: "#ffffff",
-  softGold: "#d4b483",
-  nightBlue: "#0b1a3f",
-  darkPurple: "#3a1f4a",
-  black: "#000000",
-  orange: "#f08a5d",
-};
-
-const FONTS = {
-  greatVibes: "'Great Vibes', cursive",
-  poppins: "'Poppins', sans-serif",
-};
-
-const TEXTS = {
-  welcome1: "Para el niño más bonito del mundo ❤️",
-  welcome2: "Felices 5 meses, mi amor.",
-  finalTitle: "Felices 5 meses ❤️",
-  finalThanks: "Gracias por llegar a mi vida.",
-  finalLove: "Te amo muchísimo.",
-};
-
-const storyText = `Mi amor,
-
-Desde aquel atardecer donde todo comenzó,
-cada instante contigo ha sido un regalo.
-Tu sonrisa ilumina mis días,
-y tus abrazos me hacen sentir en casa.
-
-Gracias por estos 5 meses llenos de amor,
-de risas, de sueños compartidos,
-y de promesas que guardo en mi corazón.
-
-Te amo más de lo que las palabras pueden decir.
-Por siempre tuya.`;
-
-const floralSVG = (
-  <svg
-    width="100%"
-    height="100%"
-    viewBox="0 0 200 200"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-  >
-    <circle cx="50" cy="50" r="10" fill={COLORS.pastelPink} opacity={0.3} />
-    <circle cx="150" cy="150" r="15" fill={COLORS.lilac} opacity={0.3} />
-    <circle cx="100" cy="100" r="20" fill={COLORS.peach} opacity={0.2} />
-  </svg>
-);
-
-function useInterval(callback, delay) {
-  const savedCallback = useRef();
-  useEffect(() => {
-    savedCallback.current = callback;
-  });
-  useEffect(() => {
-    if (delay === null) return;
-    const id = setInterval(() => savedCallback.current(), delay);
-    return () => clearInterval(id);
-  }, [delay]);
-}
-
-function Heart({ style, className }) {
-  return (
-    <svg
-      className={className}
-      style={style}
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill={COLORS.pastelPink}
-      width="24px"
-      height="24px"
-    >
-      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-    </svg>
-  );
-}
-
-function LottieHeart({ size = 100 }) {
-  // Heart beating animation using CSS keyframes
-  return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        animation: "heartbeat 1.5s infinite",
-        filter: `drop-shadow(0 0 5px ${COLORS.pastelPink})`,
-      }}
-    >
-      <Heart style={{ width: "100%", height: "100%" }} />
-      <style>{`
-        @keyframes heartbeat {
-          0%, 100% { transform: scale(1); }
-          25% { transform: scale(1.15); }
-          50% { transform: scale(1); }
-          75% { transform: scale(1.1); }
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para el niño más bonito</title>
+    <!-- Fuentes -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --sunset-1: #ff9a9e;
+            --sunset-2: #fad0c4;
+            --sunset-3: #fbc2eb;
+            --night-1: #1a1a2e;
+            --night-2: #16213e;
+            --gold: #d4af37;
+            --transition: 1.5s ease-in-out;
         }
-      `}</style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1, #1a1a2e);
+            background-size: 100% 1000%; /* Para el scroll largo */
+            color: #4a4a4a;
+        }
+
+        body.night-mode {
+            background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f3460);
+            color: #fff;
+        }
+
+        /* --- 1. PANTALLA BIENVENIDA --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 2s ease;
+        }
+
+        .heart-beat {
+            font-size: 80px;
+            color: #ff4d4d;
+            animation: beat 1.2s infinite;
+        }
+
+        @keyframes beat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .welcome-text {
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0;
+            transition: opacity 1s;
+            padding: 0 20px;
+        }
+
+        /* --- 2. CONTROLES (MÚSICA Y NOCHE) --- */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-control {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- 3. SOBRE Y CARTA --- */
+        .section-envelope {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            width: 280px;
+            height: 180px;
+            background: #fdfcf0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .envelope-wrapper:active { transform: scale(0.95); }
+
+        .envelope-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #f2ead3;
+            transform-origin: top;
+            transition: transform 0.5s 0.3s;
+            z-index: 3;
+        }
+
+        .envelope-top.open { transform: rotateX(180deg); z-index: 1; }
+
+        .seal {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            background: #b22222;
+            border-radius: 50%;
+            z-index: 4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            width: 260px;
+            height: 160px;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            transition: transform 0.8s ease;
+            z-index: 2;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .card.out {
+            transform: translateY(-250px) scale(1.2);
+            height: auto;
+            min-height: 300px;
+            z-index: 10;
+        }
+
+        .letter-content {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.4rem;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        /* --- 4. CONTADOR --- */
+        .counter-container {
+            padding: 50px 20px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            margin: 20px;
+            border-radius: 20px;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .counter-item {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .counter-item span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff9a9e;
+        }
+
+        /* --- 5. GALERIA --- */
+        .gallery-container {
+            padding: 40px 0;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .gallery-container::-webkit-scrollbar { display: none; }
+
+        .photo {
+            display: inline-block;
+            width: 250px;
+            height: 350px;
+            margin: 0 15px;
+            background: #eee;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            background-size: cover;
+            background-position: center;
+            transform: rotate(-3deg);
+            transition: 0.3s;
+        }
+
+        .photo:nth-child(even) { transform: rotate(3deg); }
+        .photo:active { transform: scale(1.05) rotate(0); }
+
+        /* --- 6. PARTICULAS Y CORAZONES --- */
+        .heart-float {
+            position: fixed;
+            bottom: -50px;
+            color: rgba(255, 105, 180, 0.6);
+            pointer-events: none;
+            z-index: -1;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            to { transform: translateY(-110vh) translateX(50px); opacity: 0; }
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            animation: fadeOut 0.8s forwards;
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: scale(2); }
+        }
+
+        /* --- 7. FINAL --- */
+        .final-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .huge-heart {
+            font-size: 120px;
+            color: #ff4d4d;
+            margin-bottom: 20px;
+        }
+
+        /* Utilidades */
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Bienvenida -->
+    <div id="welcome-screen">
+        <div class="heart-beat">❤️</div>
+        <div class="welcome-text" id="text1">Para el hombre más lindo del mundo ❤️</div>
+        <div class="welcome-text" id="text2">Felices 5 meses, mi amorcito.</div>
     </div>
-  );
-}
 
-function Particles({ count = 50 }) {
-  // small bright particles randomly placed and twinkling
-  const [particles, setParticles] = useState([]);
+    <!-- Controles -->
+    <div class="controls">
+        <button class="btn-control" onclick="toggleMusic()"><i id="music-icon" class="fas fa-play"></i></button>
+        <button class="btn-control" onclick="toggleNightMode()"><i class="fas fa-moon"></i></button>
+    </div>
 
-  useEffect(() => {
-    const arr = [];
-    for (let i = 0; i < count; i++) {
-      arr.push({
-        id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: 0.5 + Math.random() * 1.5,
-        delay: Math.random() * 5,
-      });
-    }
-    setParticles(arr);
-  }, [count]);
+    <!-- Música (Reemplaza con tu link) -->
+    <audio id="https://files.catbox.moe/0hx6km.mp3" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
 
-  return (
-    <>
-      {particles.map(({ id, x, y, size, delay }) => (
-        <div
-          key={id}
-          style={{
-            position: "absolute",
-            top: `${y}%`,
-            left: `${x}%`,
-            width: size + "px",
-            height: size + "px",
-            backgroundColor: COLORS.white,
-            borderRadius: "50%",
-            filter: "drop-shadow(0 0 3px white)",
-            animation: `twinkle 3s infinite`,
-            animationDelay: `${delay}s`,
-            pointerEvents: "none",
-          }}
-        />
-      ))}
-      <style>{`
-        @keyframes twinkle {
-          0%, 100% { opacity: 0.3; }
-          50% { opacity: 1; }
+    <!-- Contenido Principal -->
+    <main>
+        <section class="section-envelope">
+            <div class="envelope-wrapper" onclick="openEnvelope()">
+                <div class="envelope-top" id="env-top"></div>
+                <div class="seal" id="seal"><i class="fas fa-heart"></i></div>
+                <div class="card" id="card">
+                    <div class="letter-content" id="typewriter"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="counter-container">
+            <h2 style="font-family: 'Great Vibes'; font-size: 2.5rem;">Nuestro tiempo juntos</h2>
+            <div class="counter-grid">
+                <div class="counter-item">❤️ <span id="c-months">5</span> Meses</div>
+                <div class="counter-item">📅 <span id="c-days">0</span> Días</div>
+                <div class="counter-item">🕒 <span id="c-hours">0</span> Horas</div>
+                <div class="counter-item">⏱️ <span id="c-mins">0</span> Minutos</div>
+            </div>
+        </section>
+
+        <section class="gallery-container">
+            <!-- Fotos (Reemplaza los link con tus fotos reales) -->
+            <div class="photo" style="background-image: url('https://i.postimg.cc/mkyyvng9/IMG-20260522-WA0045.jpg')"></div>
+            <div class="photo" style="background-image: url('https://i.postimg.cc/yxyyMG8S/IMG-20260529-WA0077.jpg')"></div>
+            <div class="photo" style="background-image: url('https://i.postimg.cc/3NFFsqxv/IMG-20260522-WA0051.jpg')"></div>
+            <div class="photo" style="background-image: url('https://i.postimg.cc/J055fFzG/IMG-20260529-WA0089.jpg')"></div>
+        </section>
+
+        <section class="final-section">
+            <div class="huge-heart">❤️</div>
+            <h2 style="font-family: 'Great Vibes'; font-size: 3rem;">Felices 5 meses ❤️</h2>
+            <p>Gracias por llegar a mi vida.</p>
+            <p style="margin-top: 10px; font-weight: bold;">Te amo mucho muchote.</p>
+        </section>
+    </main>
+
+    <script>
+        // --- 1. LÓGICA BIENVENIDA ---
+        window.onload = () => {
+            const t1 = document.getElementById('text1');
+            const t2 = document.getElementById('text2');
+            const welcome = document.getElementById('welcome-screen');
+
+            setTimeout(() => { t1.style.opacity = 1; }, 1000);
+            setTimeout(() => { t1.style.opacity = 0; }, 3000);
+            setTimeout(() => { t2.style.opacity = 1; }, 4000);
+            setTimeout(() => { 
+                welcome.style.opacity = 0;
+                setTimeout(() => welcome.classList.add('hidden'), 2000);
+            }, 6500);
+        };
+
+        // --- 2. SOBRE Y CARTA ---
+        let opened = false;
+        function openEnvelope() {
+            if(opened) return;
+            opened = true;
+
+            // Vibración (si el cel lo permite)
+            if (navigator.vibrate) navigator.vibrate(100);
+
+            document.getElementById('seal').style.display = 'none';
+            document.getElementById('env-top').classList.add('open');
+            
+            setTimeout(() => {
+                const card = document.getElementById('card');
+                card.classList.add('out');
+                startTypewriter();
+                // Iniciar música si no ha empezado
+                const music = document.getElementById('bg-music');
+                music.play();
+                document.getElementById('music-icon').className = 'fas fa-pause';
+            }, 800);
         }
-      `}</style>
-    </>
-  );
-}
 
-function BackgroundGradient({ scrollY }) {
-  // scrollY from 0 to 1 (0 top, 1 bottom)
-  // interpolate colors from sunset to night
-  // colors: pastelPink, orange, peach, lilac, nightBlue, darkPurple + stars
+        function startTypewriter() {
+            const text = "Hola, mi amor. ❤️
 
-  // We'll create a vertical gradient that changes with scrollY
+Hoy cumplimos cinco meses juntos, y aunque parezca poco tiempo, siento que has llenado mi vida de una manera que nunca imaginé. Quería hacerte esta pequeña sorpresa para recordarte lo muchísimo que te amo y lo agradecida que estoy con Dios por haberte puesto en mi camino.
 
-  // Interpolate colors based on scrollY
-  // We'll define stops at 0, 0.25, 0.5, 0.75, 1
+Desde que llegaste a mi vida, todo ha ido mejor. Me has dado una paz y una felicidad que jamás había sentido. Contigo todo se siente tan bonito, tan sano, tan tranquilo y tan perfecto, que a veces todavía me cuesta creer la suerte que tengo de tenerte a mi lado.
 
-  function lerpColor(a, b, t) {
-    const ah = parseInt(a.replace("#", ""), 16);
-    const ar = (ah >> 16) & 0xff;
-    const ag = (ah >> 8) & 0xff;
-    const ab = ah & 0xff;
+Gracias por cada risa, por cada abrazo, por cada momento, por escucharme, por cuidarme y por quererme de una forma tan bonita. Gracias por hacerme sentir amada todos los días y por demostrarme que el amor puede ser sincero, respetuoso y lleno de paz.
 
-    const bh = parseInt(b.replace("#", ""), 16);
-    const br = (bh >> 16) & 0xff;
-    const bg = (bh >> 8) & 0xff;
-    const bb = bh & 0xff;
+Eres el hombre más lindo que he conocido, no solo por lo guapo que eres, sino por el corazón tan hermoso que tienes. Eres bueno, noble, paciente y tienes una manera de hacer que cualquier día sea especial con solo estar conmigo.
 
-    const rr = ar + (br - ar) * t;
-    const rg = ag + (bg - ag) * t;
-    const rb = ab + (bb - ab) * t;
+No sabes cuánto deseo que la vida siempre te regale cosas buenas, porque te las mereces todas y aún más. Mi mayor deseo es verte feliz, verte cumplir tus sueños y poder estar a tu lado para celebrar cada uno de ellos.
 
-    return `rgb(${rr},${rg},${rb})`;
-  }
+Quiero seguir escribiendo esta historia contigo durante muchísimo tiempo. Si Dios nos lo permite, quiero caminar a tu lado por el resto de mi vida, amarte mientras Él me preste vida y seguir eligiéndote todos los días, una y otra vez.
 
-  let color1, color2, t;
+Eres el amor de mi vida y no imagino un futuro en el que no estés tú. No sé qué sería de mí sin ti, porque contigo encontré un hogar, un mejor amigo y el amor más bonito que he conocido.
 
-  if (scrollY < 0.25) {
-    t = scrollY / 0.25;
-    color1 = lerpColor(COLORS.pastelPink, COLORS.orange, t);
-    color2 = lerpColor(COLORS.orange, COLORS.peach, t);
-  } else if (scrollY < 0.5) {
-    t = (scrollY - 0.25) / 0.25;
-    color1 = lerpColor(COLORS.orange, COLORS.peach, t);
-    color2 = lerpColor(COLORS.peach, COLORS.lilac, t);
-  } else if (scrollY < 0.75) {
-    t = (scrollY - 0.5) / 0.25;
-    color1 = lerpColor(COLORS.peach, COLORS.lilac, t);
-    color2 = lerpColor(COLORS.lilac, COLORS.nightBlue, t);
-  } else {
-    t = (scrollY - 0.75) / 0.25;
-    color1 = lerpColor(COLORS.lilac, COLORS.nightBlue, t);
-    color2 = lerpColor(COLORS.nightBlue, COLORS.darkPurple, t);
-  }
+Le pido a Dios que siempre nos cuide, que bendiga nuestra relación, que nos ayude a superar cualquier dificultad y que nos permita celebrar muchísimos meses, años y toda una vida juntos.
 
-  return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: `linear-gradient(to bottom, ${color1}, ${color2})`,
-        transition: "background 1s ease",
-        zIndex: -10,
-      }}
-    />
-  );
-}
+Gracias por existir, por llegar a mi vida y por convertir estos cinco meses en los más felices que he vivido.
 
-function Stars({ count = 100, nightMode }) {
-  // stars appear only in night mode or bottom scroll
-  const [stars, setStars] = useState([]);
+Te amo con todo mi corazón.
 
-  useEffect(() => {
-    const arr = [];
-    for (let i = 0; i < count; i++) {
-      arr.push({
-        id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: 0.5 + Math.random() * 1.5,
-        delay: Math.random() * 5,
-        opacity: 0.3 + Math.random() * 0.7,
-      });
-    }
-    setStars(arr);
-  }, [count]);
-
-  if (!nightMode) return null;
-
-  return (
-    <>
-      {stars.map(({ id, x, y, size, delay, opacity }) => (
-        <div
-          key={id}
-          style={{
-            position: "fixed",
-            top: `${y}%`,
-            left: `${x}%`,
-            width: size + "px",
-            height: size + "px",
-            backgroundColor: COLORS.white,
-            borderRadius: "50%",
-            filter: "drop-shadow(0 0 5px white)",
-            animation: `starTwinkle 4s infinite`,
-            animationDelay: `${delay}s`,
-            opacity,
-            pointerEvents: "none",
-            zIndex: -5,
-          }}
-        />
-      ))}
-      <style>{`
-        @keyframes starTwinkle {
-          0%, 100% { opacity: 0.3; }
-          50% { opacity: 1; }
-        }
-      `}</style>
-    </>
-  );
-}
-
-function FloatingHearts() {
-  // hearts floating upwards with different sizes and speeds
-  const [hearts, setHearts] = useState([]);
-
-  useEffect(() => {
-    const arr = [];
-    for (let i = 0; i < 15; i++) {
-      arr.push({
-        id: i,
-        left: Math.random() * 100,
-        size: 10 + Math.random() * 20,
-        duration: 8000 + Math.random() * 7000,
-        delay: Math.random() * 10000,
-      });
-    }
-    setHearts(arr);
-  }, []);
-
-  return (
-    <>
-      {hearts.map(({ id, left, size, duration, delay }) => (
-        <div
-          key={id}
-          style={{
-            position: "fixed",
-            bottom: "-30px",
-            left: `${left}%`,
-            width: size,
-            height: size,
-            animation: `floatUp${id} ${duration}ms linear infinite`,
-            animationDelay: `${delay}ms`,
-            pointerEvents: "none",
-            zIndex: 1,
-          }}
-        >
-          <Heart style={{ width: "100%", height: "100%" }} />
-          <style>{`
-            @keyframes floatUp${id} {
-              0% { transform: translateY(0) scale(1); opacity: 1; }
-              100% { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+Felices cinco meses, mi niño bonito. ❤️";
+            let i = 0;
+            const element = document.getElementById('typewriter');
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 50);
+                }
             }
-          `}</style>
-        </div>
-      ))}
-    </>
-  );
-}
-
-function WelcomeScreen({ onFinish }) {
-  const [showSecondText, setShowSecondText] = useState(false);
-  const [fadeOut, setFadeOut] = useState(false);
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setShowSecondText(true), 3500);
-    const t2 = setTimeout(() => setFadeOut(true), 7000);
-    const t3 = setTimeout(() => onFinish(), 9000);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-    };
-  }, [onFinish]);
-
-  return (
-    <div
-      style={{
-        backgroundColor: COLORS.black,
-        color: COLORS.pastelPink,
-        height: "100vh",
-        width: "100vw",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        fontFamily: FONTS.greatVibes,
-        fontSize: 24,
-        textAlign: "center",
-        position: "relative",
-        overflow: "hidden",
-        transition: "opacity 2s ease",
-        opacity: fadeOut ? 0 : 1,
-      }}
-    >
-      <Particles count={40} />
-      <LottieHeart size={120} />
-      <div style={{ marginTop: 20, maxWidth: "80vw" }}>{TEXTS.welcome1}</div>
-      {showSecondText && (
-        <div
-          style={{
-            marginTop: 20,
-            fontSize: 20,
-            fontFamily: FONTS.poppins,
-            opacity: fadeOut ? 0 : 1,
-            transition: "opacity 2s ease",
-          }}
-        >
-          {TEXTS.welcome2}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Envelope({ onOpen }) {
-  const [opened, setOpened] = useState(false);
-  const [showLetter, setShowLetter] = useState(false);
-  const sealRef = useRef(null);
-
-  function handleSealClick() {
-    if (opened) return;
-    if (navigator.vibrate) navigator.vibrate(100);
-    setOpened(true);
-    setTimeout(() => {
-      setShowLetter(true);
-      onOpen();
-    }, 1000);
-  }
-
-  return (
-    <div
-      style={{
-        width: 200,
-        height: 140,
-        background:
-          "linear-gradient(135deg, #f7bfae 0%, #f9c5d1 50%, #f7bfae 100%)",
-        borderRadius: 20,
-        boxShadow:
-          "0 8px 15px rgba(0,0,0,0.3), inset 0 0 10px rgba(255,255,255,0.6)",
-        position: "relative",
-        margin: "40px auto",
-        perspective: 800,
-        cursor: opened ? "default" : "pointer",
-        userSelect: "none",
-      }}
-      aria-label="Sobre con carta"
-    >
-      {/* flap */}
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "60%",
-          background:
-            "linear-gradient(135deg, #f08a5d 0%, #f9c5d1 50%, #f08a5d 100%)",
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
-          transformOrigin: "bottom center",
-          transform: opened ? "rotateX(-120deg)" : "rotateX(0deg)",
-          transition: "transform 1s ease",
-          boxShadow:
-            "0 4px 10px rgba(0,0,0,0.25), inset 0 0 8px rgba(255,255,255,0.7)",
-          zIndex: 5,
-        }}
-      />
-      {/* body */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 0,
-          left: 0,
-          width: "100%",
-          height: "60%",
-          background:
-            "linear-gradient(135deg, #f9c5d1 0%, #f7bfae 50%, #f9c5d1 100%)",
-          borderBottomLeftRadius: 20,
-          borderBottomRightRadius: 20,
-          boxShadow:
-            "inset 0 0 10px rgba(255,255,255,0.6), 0 4px 10px rgba(0,0,0,0.2)",
-          zIndex: 1,
-        }}
-      />
-      {/* seal */}
-      {!opened && (
-        <div
-          ref={sealRef}
-          onClick={handleSealClick}
-          style={{
-            position: "absolute",
-            top: "40%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: 40,
-            height: 40,
-            backgroundColor: COLORS.pastelPink,
-            borderRadius: "50%",
-            boxShadow:
-              "0 0 10px rgba(255, 192, 203, 0.8), inset 0 0 5px rgba(255, 182, 193, 0.9)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            cursor: "pointer",
-            userSelect: "none",
-            filter: "drop-shadow(0 0 3px #f9c5d1)",
-            transition: "opacity 0.5s ease",
-            zIndex: 10,
-          }}
-          aria-label="Sello de corazón, toca para abrir la carta"
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleSealClick();
-            }
-          }}
-        >
-          <Heart style={{ width: 20, height: 20, fill: COLORS.softGold }} />
-        </div>
-      )}
-      {showLetter && <Letter />}
-    </div>
-  );
-}
-
-function Letter() {
-  const [displayedText, setDisplayedText] = useState("");
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [finished, setFinished] = useState(false);
-  const typingRef = useRef(null);
-
-  useEffect(() => {
-    if (paused || finished) return;
-    if (index >= storyText.length) {
-      setFinished(true);
-      return;
-    }
-    const char = storyText[index];
-    let delay = 50;
-    if (char === "," || char === ".") delay = 400;
-    if (char === "\n") delay = 600;
-    typingRef.current = setTimeout(() => {
-      setDisplayedText((d) => d + char);
-      setIndex((i) => i + 1);
-    }, delay);
-    return () => clearTimeout(typingRef.current);
-  }, [index, paused, finished]);
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: "10%",
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: 180,
-        height: 120,
-        backgroundColor: COLORS.white,
-        borderRadius: 20,
-        boxShadow:
-          "0 8px 15px rgba(0,0,0,0.2), inset 0 0 10px rgba(255,255,255,0.9)",
-        padding: 20,
-        fontFamily: FONTS.poppins,
-        fontSize: 14,
-        color: COLORS.darkPurple,
-        overflowY: "auto",
-        userSelect: "text",
-        zIndex: 20,
-        position: "relative",
-      }}
-      aria-label="Carta con mensaje de amor"
-    >
-      {floralSVG}
-      <pre
-        style={{
-          whiteSpace: "pre-wrap",
-          margin: 0,
-          position: "relative",
-          zIndex: 10,
-          lineHeight: 1.4,
-          userSelect: "text",
-        }}
-      >
-        {displayedText}
-        {!finished && <span className="blinking-cursor">|</span>}
-      </pre>
-      <style>{`
-        .blinking-cursor {
-          animation: blink 1s step-start 0s infinite;
-          color: ${COLORS.softGold};
-          font-weight: bold;
+            type();
         }
-        @keyframes blink {
-          0%, 50% { opacity: 1; }
-          50.01%, 100% { opacity: 0; }
-        }
-      `}</style>
-    </div>
-  );
-}
 
-function Counter({ startDate }) {
-  const [now, setNow] = useState(new Date());
-
-  useInterval(() => {
-    setNow(new Date());
-  }, 1000);
-
-  const diff = now - startDate;
-  const diffSeconds = Math.floor(diff / 1000);
-  const months = 5;
-  const days = Math.floor(diffSeconds / (3600 * 24));
-  const hours = Math.floor((diffSeconds % (3600 * 24)) / 3600);
-  const minutes = Math.floor((diffSeconds % 3600) / 60);
-
-  return (
-    <div
-      style={{
-        marginTop: 40,
-        textAlign: "center",
-        fontFamily: FONTS.poppins,
-        color: COLORS.pastelPink,
-        fontSize: 18,
-        userSelect: "none",
-      }}
-      aria-label="Contador de tiempo de relación"
-    >
-      <div style={{ marginBottom: 8, fontWeight: "bold", fontSize: 22 }}>
-        ❤️ {months} meses
-      </div>
-      <div>
-        📅 {days} días &nbsp;&nbsp; 🕒 {hours} horas &nbsp;&nbsp; ⏱ {minutes} minutos
-      </div>
-    </div>
-  );
-}
-
-function Gallery({ photos }) {
-  const [zoomed, setZoomed] = useState(null);
-
-  function handlePhotoClick(i) {
-    setZoomed(i === zoomed ? null : i);
-  }
-
-  return (
-    <div
-      style={{
-        marginTop: 40,
-        overflowX: "auto",
-        display: "flex",
-        gap: 16,
-        padding: "0 20px",
-        scrollSnapType: "x mandatory",
-        userSelect: "none",
-      }}
-      aria-label="Galería de fotos"
-    >
-      {photos.map((src, i) => (
-        <div
-          key={i}
-          onClick={() => handlePhotoClick(i)}
-          style={{
-            flex: "0 0 auto",
-            width: 140,
-            height: 200,
-            borderRadius: 20,
-            boxShadow: "0 4px 10px rgba(0,0,0,0.3)",
-            overflow: "hidden",
-            transform: zoomed === i ? "scale(1.2) rotate(0deg)" : `rotate(${(i % 3) * 3 - 3}deg)`,
-            transition: "transform 0.3s ease",
-            cursor: "pointer",
-            scrollSnapAlign: "center",
-            backgroundColor: COLORS.white,
-            position: "relative",
-            zIndex: zoomed === i ? 10 : 1,
-          }}
-          tabIndex={0}
-          role="button"
-          aria-pressed={zoomed === i}
-          aria-label={`Foto ${i + 1}`}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handlePhotoClick(i);
+        // --- 3. MÚSICA Y NOCHE ---
+        const music = document.getElementById('bg-music');
+        function toggleMusic() {
+            const icon = document.getElementById('music-icon');
+            if (music.paused) {
+                music.play();
+                icon.className = 'fas fa-pause';
+            } else {
+                music.pause();
+                icon.className = 'fas fa-play';
             }
-          }}
-        >
-          <img
-            src={src}
-            alt={`Foto ${i + 1}`}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              borderRadius: 20,
-              userSelect: "none",
-              pointerEvents: "none",
-            }}
-            draggable={false}
-          />
-        </div>
-      ))}
-    </div>
-  );
-}
+        }
 
-function MusicPlayer({ src, playing, onPlayPause }) {
-  const audioRef = useRef(null);
+        function toggleNightMode() {
+            document.body.classList.toggle('night-mode');
+        }
 
-  useEffect(() => {
-    if (!audioRef.current) return;
-    if (playing) {
-      audioRef.current.play().catch(() => {});
-    } else {
-      audioRef.current.pause();
-    }
-  }, [playing]);
+        // --- 4. CONTADOR (Desde una fecha de ejemplo: hace 5 meses) ---
+        function updateCounter() {
+            // Pon aquí la fecha real de inicio
+            const startDate = new Date('2026-02-12T20:00:00');
+            startDate.setMonth(startDate.getMonth() - 5); 
+            
+            const now = new Date();
+            const diff = now - startDate;
 
-  return (
-    <div
-      style={{
-        marginTop: 20,
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        gap: 20,
-      }}
-    >
-      <audio ref={audioRef} src={src} loop preload="auto" />
-      <button
-        onClick={onPlayPause}
-        style={{
-          fontSize: 24,
-          backgroundColor: COLORS.pastelPink,
-          border: "none",
-          borderRadius: 50,
-          width: 60,
-          height: 60,
-          color: COLORS.darkPurple,
-          cursor: "pointer",
-          userSelect: "none",
-          boxShadow: "0 4px 10px rgba(0,0,0,0.3)",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-        aria-label={playing ? "Pausar música" : "Reproducir música"}
-      >
-        {playing ? "⏸" : "▶"}
-      </button>
-    </div>
-  );
-}
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
 
-function NightModeButton({ nightMode, toggleNightMode }) {
-  return (
-    <button
-      onClick={toggleNightMode}
-      style={{
-        position: "fixed",
-        top: 20,
-        right: 20,
-        width: 50,
-        height: 50,
-        borderRadius: "50%",
-        border: "none",
-        backgroundColor: nightMode ? COLORS.softGold : COLORS.pastelPink,
-        color: nightMode ? COLORS.darkPurple : COLORS.darkPurple,
-        fontSize: 24,
-        cursor: "pointer",
-        userSelect: "none",
-        boxShadow: "0 4px 10px rgba(0,0,0,0.3)",
-        transition: "background-color 1s ease",
-        zIndex: 100,
-      }}
-      aria-label="Modo noche"
-      title="Modo noche"
-    >
-      {nightMode ? "🌙" : "🌙"}
-    </button>
-  );
-}
+            document.getElementById('c-days').innerText = days;
+            document.getElementById('c-hours').innerText = hours;
+            document.getElementById('c-mins').innerText = mins;
+        }
+        setInterval(updateCounter, 1000);
 
-function TouchGlow() {
-  const [lights, setLights] = useState([]);
+        // --- 5. CORAZONES FLOTANTES ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-float');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+        setInterval(createHeart, 500);
 
-  useEffect(() => {
-    function handleTouchMove(e) {
-      const touches = e.touches;
-      const newLights = [];
-      for (let i = 0; i < touches.length; i++) {
-        const t = touches[i];
-        newLights.push({
-          id: Date.now() + Math.random(),
-          x: t.clientX,
-          y: t.clientY,
-          opacity: 1,
-          size: 20 + Math.random() * 10,
+        // --- 6. BRILLO AL TOCAR ---
+        document.addEventListener('touchmove', (e) => {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            sparkle.style.left = e.touches[0].pageX + 'px';
+            sparkle.style.top = e.touches[0].pageY + 'px';
+            document.body.appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 800);
         });
-      }
-      setLights((old) => [...old, ...newLights]);
-    }
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
-    return () => window.removeEventListener("touchmove", handleTouchMove);
-  }, []);
 
-  useInterval(() => {
-    setLights((old) =>
-      old
-        .map((l) => ({ ...l, opacity: l.opacity - 0.05 }))
-        .filter((l) => l.opacity > 0)
-    );
-  }, 50);
+        // --- 7. CAMBIO DE FONDO SEGÚN SCROLL ---
+        window.addEventListener('scroll', () => {
+            const scrollPercent = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+            // Esto ajusta la opacidad o filtros si fuera necesario
+        });
 
-  return (
-    <>
-      {lights.map(({ id, x, y, opacity, size }) => (
-        <div
-          key={id}
-          style={{
-            position: "fixed",
-            top: y - size / 2,
-            left: x - size / 2,
-            width: size,
-            height: size,
-            borderRadius: "50%",
-            background:
-              "radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%)",
-            opacity,
-            pointerEvents: "none",
-            zIndex: 1000,
-            filter: "drop-shadow(0 0 5px white)",
-          }}
-        />
-      ))}
-    </>
-  );
-}
-
-function FinalHeart() {
-  const [showThanks, setShowThanks] = useState(false);
-  const [showLove, setShowLove] = useState(false);
-  const [showRain, setShowRain] = useState(false);
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setShowThanks(true), 3000);
-    const t2 = setTimeout(() => setShowLove(true), 6000);
-    const t3 = setTimeout(() => setShowRain(true), 7000);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-    };
-  }, []);
-
-  return (
-    <div
-      style={{
-        height: "100vh",
-        width: "100vw",
-        backgroundColor: COLORS.darkPurple,
-        color: COLORS.softGold,
-        fontFamily: FONTS.greatVibes,
-        fontSize: 32,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        textAlign: "center",
-        position: "relative",
-        overflow: "hidden",
-        padding: 20,
-      }}
-      aria-label="Mensaje final de amor"
-    >
-      <div
-        style={{
-          fontSize: 120,
-          color: COLORS.pastelPink,
-          filter: "drop-shadow(0 0 10px #f9c5d1)",
-          animation: "pulseHeart 2s infinite",
-          userSelect: "none",
-        }}
-      >
-        ❤️
-      </div>
-      <div>{TEXTS.finalTitle}</div>
-      {showThanks && (
-        <div style={{ marginTop: 20, fontSize: 24 }}>{TEXTS.finalThanks}</div>
-      )}
-      {showLove && (
-        <div style={{ marginTop: 10, fontSize: 24 }}>{TEXTS.finalLove}</div>
-      )}
-      {showRain && <HeartRain />}
-      <style>{`
-        @keyframes pulseHeart {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.2); }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-function HeartRain() {
-  const [hearts, setHearts] = useState([]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setHearts((old) => [
-        ...old,
-        {
-          id: Date.now() + Math.random(),
-          x: Math.random() * 100,
-          size: 15 + Math.random() * 15,
-          duration: 4000 + Math.random() * 3000,
-        },
-      ]);
-    }, 200);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  useInterval(() => {
-    setHearts((old) =>
-      old
-        .map((h) => ({ ...h, y: (h.y || 0) + 2 }))
-        .filter((h) => (h.y || 0) < 110)
-    );
-  }, 50);
-
-  return (
-    <>
-      {hearts.map(({ id, x, size, duration, y = 0 }) => (
-        <div
-          key={id}
-          style={{
-            position: "fixed",
-            top: `${y}vh`,
-            left: `${x}vw`,
-            width: size,
-            height: size,
-            pointerEvents: "none",
-            animation: `fall${id} ${duration}ms linear forwards`,
-            zIndex: 1000,
-          }}
-        >
-          <Heart style={{ width: "100%", height: "100%", fill: COLORS.pastelPink }} />
-          <style>{`
-            @keyframes fall${id} {
-              0% { transform: translateY(0) scale(1); opacity: 1; }
-              100% { transform: translateY(100vh) scale(0.5); opacity: 0; }
-            }
-          `}</style>
-        </div>
-      ))}
-    </>
-  );
-}
-
-export default function LoveStory() {
-  const [welcomeDone, setWelcomeDone] = useState(false);
-  const [envelopeOpened, setEnvelopeOpened] = useState(false);
-  const [musicPlaying, setMusicPlaying] = useState(false);
-  const [nightMode, setNightMode] = useState(false);
-  const [scrollY, setScrollY] = useState(0);
-  const [showFinal, setShowFinal] = useState(false);
-
-  const startDate = new Date();
-  startDate.setMonth(startDate.getMonth() - 5);
-
-  const photos = [
-    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
-  ];
-
-  useEffect(() => {
-    function onScroll() {
-      const scrollTop = window.scrollY;
-      const docHeight = document.body.scrollHeight - window.innerHeight;
-      const scrollPercent = docHeight > 0 ? scrollTop / docHeight : 0;
-      setScrollY(scrollPercent);
-      if (scrollPercent > 0.95) {
-        setShowFinal(true);
-      }
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  function handleEnvelopeOpen() {
-    setEnvelopeOpened(true);
-    setMusicPlaying(true);
-  }
-
-  function toggleMusic() {
-    setMusicPlaying((p) => !p);
-  }
-
-  function toggleNightMode() {
-    setNightMode((n) => !n);
-  }
-
-  if (!welcomeDone) {
-    return <WelcomeScreen onFinish={() => setWelcomeDone(true)} />;
-  }
-
-  if (showFinal) {
-    return (
-      <>
-        <FinalHeart />
-        <FloatingHearts />
-      </>
-    );
-  }
-
-  return (
-    <>
-      <BackgroundGradient scrollY={nightMode ? 1 : scrollY} />
-      <Stars nightMode={nightMode || scrollY > 0.7} />
-      <NightModeButton nightMode={nightMode} toggleNightMode={toggleNightMode} />
-      <div
-        style={{
-          maxWidth: 420,
-          margin: "0 auto",
-          padding: "20px 10px 100px",
-          fontFamily: FONTS.poppins,
-          color: nightMode ? COLORS.white : COLORS.darkPurple,
-          userSelect: "none",
-          minHeight: "100vh",
-          boxSizing: "border-box",
-          scrollSnapType: "y mandatory",
-          overflowX: "hidden",
-        }}
-      >
-        <Envelope onOpen={handleEnvelopeOpen} />
-        {envelopeOpened && (
-          <>
-            <MusicPlayer
-              src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1a7e3b3b3a.mp3?filename=romantic-piano-11274.mp3"
-              playing={musicPlaying}
-              onPlayPause={toggleMusic}
-            />
-            <Counter startDate={startDate} />
-            <Gallery photos={photos} />
-          </>
-        )}
-      </div>
-      <FloatingHearts />
-      <TouchGlow />
-    </>
-  );
-}
+    </script>
+</body>
+</html>
